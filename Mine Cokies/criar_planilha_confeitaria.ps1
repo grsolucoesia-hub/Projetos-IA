@@ -1,4 +1,4 @@
-# Planilha de Controle Financeiro e Estoque - Confeitaria
+﻿# Planilha de Controle Financeiro e Estoque - Confeitaria
 $ErrorActionPreference = "Stop"
 $outputPath = Join-Path $PSScriptRoot "Controle_Confeitaria.xlsx"
 
@@ -30,22 +30,34 @@ try {
     $wsFluxo.Name    = "Fluxo_Mensal"
     $wsCat.Name      = "Categorias"
 
-    $cHeader = RGB 120 40 60
-    $cAccent = RGB 180 70 95
-    $cLight  = RGB 250 240 243
-    $cGreen  = RGB 46 125 50
-    $cRed    = RGB 180 40 40
-    $cBlue   = RGB 40 80 140
-    $cYellow = RGB 255 243 205
+    # Identidade MinÃª Cookies (logo Instagram: vinho #8F1428 + rosa claro)
+    $cHeader = RGB 143 20 40      # vinho marca
+    $cAccent = RGB 196 80 100     # rosa-vinho medio
+    $cLight  = RGB 252 232 235    # rosa bem claro (linhas zebradas)
+    $cPink   = RGB 247 208 214    # rosa logo
+    $cCream  = RGB 255 245 242    # fundo creme
+    $cGreen  = RGB 70 120 80      # entradas
+    $cRed    = RGB 143 20 40      # saidas = vinho marca
+    $cBlue   = RGB 110 50 70      # estoque (vinho suave)
+    $cYellow = RGB 255 236 220    # destaques
     $cWhite  = RGB 255 255 255
+    $cBrown  = RGB 74 21 32       # texto escuro
+
+    $logoPath   = Join-Path $PSScriptRoot "assets_minecookie\minecookie_logo_brand.png"
+    $bannerPath = Join-Path $PSScriptRoot "assets_minecookie\minecookie_header_banner.png"
+    $cookiePath = Join-Path $PSScriptRoot "assets_minecookie\minecookie_banner.png"
+    $marca = "Min" + [char]0x00EA + " Cookies"
 
     # ========== CATEGORIAS ==========
     $wsCat.Tab.Color = $cAccent
-    $wsCat.Cells.Item(1, 1).Value2 = "CATEGORIAS E LISTAS DE APOIO"
+    $wsCat.Cells.Item(1, 1).Value2 = "$marca  |  CATEGORIAS E LISTAS DE APOIO"
     [void]$wsCat.Range("A1:F1").Merge()
     $wsCat.Range("A1").Font.Bold = $true
     $wsCat.Range("A1").Font.Size = 14
-    $wsCat.Range("A1").Font.Color = $cWhite
+    $wsCat.Range("A1").Font.Name = "Georgia"
+    $wsCat.Range("A1").Font.Color = $cPink
+    $wsCat.Range("A1:F1").Interior.Color = $cHeader
+    $wsCat.Range("A1:F50").Interior.Color = $cCream
     $wsCat.Range("A1:F1").Interior.Color = $cHeader
 
     $wsCat.Cells.Item(3, 1).Value2 = "Fontes de Receita"
@@ -173,21 +185,23 @@ try {
 
     # ========== ENTRADAS ==========
     $wsEntradas.Tab.Color = $cGreen
-    $wsEntradas.Cells.Item(1, 1).Value2 = "REGISTRO DE ENTRADAS (RECEITAS) - CONFEITARIA"
+    $wsEntradas.Cells.Item(1, 1).Value2 = "$marca  |  REGISTRO DE ENTRADAS (RECEITAS)"
     [void]$wsEntradas.Range("A1:J1").Merge()
     $wsEntradas.Range("A1").Font.Bold = $true
     $wsEntradas.Range("A1").Font.Size = 14
-    $wsEntradas.Range("A1").Font.Color = $cWhite
-    $wsEntradas.Range("A1:J1").Interior.Color = $cGreen
-    $wsEntradas.Range("A1:J1").RowHeight = 28
+    $wsEntradas.Range("A1").Font.Name = "Georgia"
+    $wsEntradas.Range("A1").Font.Color = $cPink
+    $wsEntradas.Range("A1:J1").Interior.Color = $cHeader
+    $wsEntradas.Range("A1:J1").RowHeight = 32
     $wsEntradas.Range("A1").HorizontalAlignment = -4108
+    $wsEntradas.Tab.Color = $cGreen
 
     $headersEnt = @("Data", "Descricao / Produto", "Fonte de Receita", "Cliente / Canal", "Qtd", "Valor Unitario (R$)", "Valor Total (R$)", "Forma de Pagamento", "Mes Ref.", "Observacoes")
     for ($c = 0; $c -lt $headersEnt.Count; $c++) {
         $cell = $wsEntradas.Cells.Item(3, $c + 1)
         $cell.Value2 = $headersEnt[$c]
         $cell.Font.Bold = $true
-        $cell.Font.Color = $cWhite
+        $cell.Font.Color = $cPink
         $cell.Interior.Color = $cHeader
         $cell.HorizontalAlignment = -4108
     }
@@ -257,21 +271,23 @@ try {
 
     # ========== SAIDAS ==========
     $wsSaidas.Tab.Color = $cRed
-    $wsSaidas.Cells.Item(1, 1).Value2 = "REGISTRO DE SAIDAS (CUSTOS E DESPESAS) - CONFEITARIA"
+    $wsSaidas.Cells.Item(1, 1).Value2 = "$marca  |  REGISTRO DE SAIDAS (CUSTOS E DESPESAS)"
     [void]$wsSaidas.Range("A1:K1").Merge()
     $wsSaidas.Range("A1").Font.Bold = $true
     $wsSaidas.Range("A1").Font.Size = 14
-    $wsSaidas.Range("A1").Font.Color = $cWhite
-    $wsSaidas.Range("A1:K1").Interior.Color = $cRed
-    $wsSaidas.Range("A1:K1").RowHeight = 28
+    $wsSaidas.Range("A1").Font.Name = "Georgia"
+    $wsSaidas.Range("A1").Font.Color = $cPink
+    $wsSaidas.Range("A1:K1").Interior.Color = $cHeader
+    $wsSaidas.Range("A1:K1").RowHeight = 32
     $wsSaidas.Range("A1").HorizontalAlignment = -4108
+    $wsSaidas.Tab.Color = $cHeader
 
     $headersSai = @("Data", "Descricao", "Tipo", "Categoria", "Fornecedor", "Qtd", "Valor Unitario (R$)", "Valor Total (R$)", "Forma de Pagamento", "Mes Ref.", "Observacoes")
     for ($c = 0; $c -lt $headersSai.Count; $c++) {
         $cell = $wsSaidas.Cells.Item(3, $c + 1)
         $cell.Value2 = $headersSai[$c]
         $cell.Font.Bold = $true
-        $cell.Font.Color = $cWhite
+        $cell.Font.Color = $cPink
         $cell.Interior.Color = $cHeader
         $cell.HorizontalAlignment = -4108
     }
@@ -354,14 +370,16 @@ try {
 
     # ========== ESTOQUE ==========
     $wsEstoque.Tab.Color = $cBlue
-    $wsEstoque.Cells.Item(1, 1).Value2 = "CONTROLE DE ESTOQUE - CONFEITARIA"
+    $wsEstoque.Cells.Item(1, 1).Value2 = "$marca  |  CONTROLE DE ESTOQUE"
     [void]$wsEstoque.Range("A1:L1").Merge()
     $wsEstoque.Range("A1").Font.Bold = $true
     $wsEstoque.Range("A1").Font.Size = 14
-    $wsEstoque.Range("A1").Font.Color = $cWhite
-    $wsEstoque.Range("A1:L1").Interior.Color = $cBlue
-    $wsEstoque.Range("A1:L1").RowHeight = 28
+    $wsEstoque.Range("A1").Font.Name = "Georgia"
+    $wsEstoque.Range("A1").Font.Color = $cPink
+    $wsEstoque.Range("A1:L1").Interior.Color = $cHeader
+    $wsEstoque.Range("A1:L1").RowHeight = 32
     $wsEstoque.Range("A1").HorizontalAlignment = -4108
+    $wsEstoque.Tab.Color = $cBlue
 
     $headersEst = @(
         "Item / Insumo", "Categoria", "Unidade", "Qtd Atual", "Qtd Minima",
@@ -372,7 +390,7 @@ try {
         $cell = $wsEstoque.Cells.Item(3, $c + 1)
         $cell.Value2 = $headersEst[$c]
         $cell.Font.Bold = $true
-        $cell.Font.Color = $cWhite
+        $cell.Font.Color = $cPink
         $cell.Interior.Color = $cHeader
         $cell.HorizontalAlignment = -4108
     }
@@ -466,14 +484,16 @@ try {
 
     # ========== FLUXO MENSAL ==========
     $wsFluxo.Tab.Color = $cAccent
-    $wsFluxo.Cells.Item(1, 1).Value2 = "FLUXO DE CAIXA MENSAL - CONFEITARIA"
+    $wsFluxo.Cells.Item(1, 1).Value2 = "$marca  |  FLUXO DE CAIXA MENSAL"
     [void]$wsFluxo.Range("A1:E1").Merge()
     $wsFluxo.Range("A1").Font.Bold = $true
     $wsFluxo.Range("A1").Font.Size = 14
-    $wsFluxo.Range("A1").Font.Color = $cWhite
+    $wsFluxo.Range("A1").Font.Name = "Georgia"
+    $wsFluxo.Range("A1").Font.Color = $cPink
     $wsFluxo.Range("A1:E1").Interior.Color = $cHeader
     $wsFluxo.Range("A1").HorizontalAlignment = -4108
-    $wsFluxo.Range("A1:E1").RowHeight = 28
+    $wsFluxo.Range("A1:E1").RowHeight = 32
+    $wsFluxo.Tab.Color = $cAccent
 
     $wsFluxo.Cells.Item(3, 1).Value2 = "Mes/Ano"
     $wsFluxo.Cells.Item(3, 2).Value2 = "Total Entradas (R$)"
@@ -523,135 +543,158 @@ try {
 
     # ========== DASHBOARD ==========
     $wsDash.Tab.Color = $cHeader
-    $wsDash.Cells.Item(1, 1).Value2 = "DASHBOARD - CONTROLE DE CAIXA DA CONFEITARIA"
-    [void]$wsDash.Range("A1:H1").Merge()
-    $wsDash.Range("A1").Font.Bold = $true
-    $wsDash.Range("A1").Font.Size = 16
-    $wsDash.Range("A1").Font.Color = $cWhite
-    $wsDash.Range("A1:H1").Interior.Color = $cHeader
-    $wsDash.Range("A1:H1").RowHeight = 32
-    $wsDash.Range("A1").HorizontalAlignment = -4108
+    # Espaco para banner + logo no topo
+    $wsDash.Rows.Item(1).RowHeight = 18
+    $wsDash.Rows.Item(2).RowHeight = 72
+    $wsDash.Cells.Item(2, 1).Value2 = $marca
+    $wsDash.Cells.Item(2, 1).Font.Name = "Georgia"
+    $wsDash.Cells.Item(2, 1).Font.Bold = $true
+    $wsDash.Cells.Item(2, 1).Font.Size = 28
+    $wsDash.Cells.Item(2, 1).Font.Color = $cPink
+    [void]$wsDash.Range("A2:H2").Merge()
+    $wsDash.Range("A2:H2").Interior.Color = $cHeader
+    $wsDash.Range("A2").HorizontalAlignment = -4108
+    $wsDash.Range("A2").VerticalAlignment = -4108
 
-    $wsDash.Cells.Item(3, 1).Value2 = "Mes de referencia:"
-    $wsDash.Cells.Item(3, 1).Font.Bold = $true
-    $wsDash.Cells.Item(3, 2).NumberFormat = "@"
-    $wsDash.Cells.Item(3, 2).Value2 = "07/2026"
-    $wsDash.Cells.Item(3, 2).Interior.Color = $cYellow
-    $wsDash.Cells.Item(3, 2).Font.Bold = $true
-    [void]$wsDash.Cells.Item(3, 2).BorderAround(1, 2)
-    $wsDash.Cells.Item(3, 3).Value2 = "<-- Altere aqui (ex: 07/2026). Use o mesmo formato mm/aaaa das outras abas."
-    $wsDash.Cells.Item(3, 3).Font.Italic = $true
-    $wsDash.Cells.Item(3, 3).Font.Size = 9
+    $wsDash.Cells.Item(3, 1).Value2 = "Controle Financeiro & Estoque  |  Uberlandia  |  @minecookie.s"
+    [void]$wsDash.Range("A3:H3").Merge()
+    $wsDash.Range("A3").Font.Name = "Georgia"
+    $wsDash.Range("A3").Font.Size = 11
+    $wsDash.Range("A3").Font.Color = $cHeader
+    $wsDash.Range("A3:H3").Interior.Color = $cPink
+    $wsDash.Range("A3").HorizontalAlignment = -4108
+    $wsDash.Rows.Item(3).RowHeight = 22
 
-    $wsDash.Cells.Item(5, 1).Value2 = "RESUMO DO MES"
-    [void]$wsDash.Range("A5:D5").Merge()
-    $wsDash.Range("A5").Font.Bold = $true
-    $wsDash.Range("A5").Font.Size = 12
-    $wsDash.Range("A5").Font.Color = $cWhite
-    $wsDash.Range("A5:D5").Interior.Color = $cAccent
+    $wsDash.Cells.Item(5, 1).Value2 = "Mes de referencia:"
+    $wsDash.Cells.Item(5, 1).Font.Bold = $true
+    $wsDash.Cells.Item(5, 1).Font.Color = $cBrown
+    $wsDash.Cells.Item(5, 2).NumberFormat = "@"
+    $wsDash.Cells.Item(5, 2).Value2 = "07/2026"
+    $wsDash.Cells.Item(5, 2).Interior.Color = $cYellow
+    $wsDash.Cells.Item(5, 2).Font.Bold = $true
+    [void]$wsDash.Cells.Item(5, 2).BorderAround(1, 2)
+    $wsDash.Cells.Item(5, 3).Value2 = "<-- Altere aqui (ex: 07/2026). Use o mesmo formato mm/aaaa das outras abas."
+    $wsDash.Cells.Item(5, 3).Font.Italic = $true
+    $wsDash.Cells.Item(5, 3).Font.Size = 9
 
-    $wsDash.Cells.Item(6, 1).Value2 = "Total de Entradas"
-    $wsDash.Cells.Item(7, 1).Formula = '=SUMIF(Entradas!I:I,$B$3,Entradas!G:G)'
-    $wsDash.Cells.Item(7, 1).NumberFormat = '"R$"#,##0.00'
-    $wsDash.Cells.Item(7, 1).Font.Bold = $true
-    $wsDash.Cells.Item(7, 1).Font.Size = 14
-    $wsDash.Cells.Item(7, 1).Font.Color = $cGreen
-    $wsDash.Range("A6:A7").Interior.Color = (RGB 230 245 230)
+    $wsDash.Cells.Item(7, 1).Value2 = "RESUMO DO MES"
+    [void]$wsDash.Range("A7:D7").Merge()
+    $wsDash.Range("A7").Font.Bold = $true
+    $wsDash.Range("A7").Font.Size = 12
+    $wsDash.Range("A7").Font.Name = "Georgia"
+    $wsDash.Range("A7").Font.Color = $cPink
+    $wsDash.Range("A7:D7").Interior.Color = $cHeader
 
-    $wsDash.Cells.Item(6, 2).Value2 = "Total de Saidas"
-    $wsDash.Cells.Item(7, 2).Formula = '=SUMIF(Saidas!J:J,$B$3,Saidas!H:H)'
-    $wsDash.Cells.Item(7, 2).NumberFormat = '"R$"#,##0.00'
-    $wsDash.Cells.Item(7, 2).Font.Bold = $true
-    $wsDash.Cells.Item(7, 2).Font.Size = 14
-    $wsDash.Cells.Item(7, 2).Font.Color = $cRed
-    $wsDash.Range("B6:B7").Interior.Color = (RGB 255 235 235)
+    $wsDash.Cells.Item(8, 1).Value2 = "Total de Entradas"
+    $wsDash.Cells.Item(9, 1).Formula = '=SUMIF(Entradas!I:I,$B$5,Entradas!G:G)'
+    $wsDash.Cells.Item(9, 1).NumberFormat = '"R$"#,##0.00'
+    $wsDash.Cells.Item(9, 1).Font.Bold = $true
+    $wsDash.Cells.Item(9, 1).Font.Size = 14
+    $wsDash.Cells.Item(9, 1).Font.Color = $cGreen
+    $wsDash.Range("A8:A9").Interior.Color = (RGB 230 245 230)
 
-    $wsDash.Cells.Item(6, 3).Value2 = "Saldo do Mes"
-    $wsDash.Cells.Item(7, 3).Formula = "=A7-B7"
-    $wsDash.Cells.Item(7, 3).NumberFormat = '"R$"#,##0.00'
-    $wsDash.Cells.Item(7, 3).Font.Bold = $true
-    $wsDash.Cells.Item(7, 3).Font.Size = 14
-    $wsDash.Range("C6:C7").Interior.Color = $cYellow
+    $wsDash.Cells.Item(8, 2).Value2 = "Total de Saidas"
+    $wsDash.Cells.Item(9, 2).Formula = '=SUMIF(Saidas!J:J,$B$5,Saidas!H:H)'
+    $wsDash.Cells.Item(9, 2).NumberFormat = '"R$"#,##0.00'
+    $wsDash.Cells.Item(9, 2).Font.Bold = $true
+    $wsDash.Cells.Item(9, 2).Font.Size = 14
+    $wsDash.Cells.Item(9, 2).Font.Color = $cHeader
+    $wsDash.Range("B8:B9").Interior.Color = $cLight
 
-    $wsDash.Cells.Item(6, 4).Value2 = "Valor em Estoque"
-    $wsDash.Cells.Item(7, 4).Formula = "=Estoque!H45"
-    $wsDash.Cells.Item(7, 4).NumberFormat = '"R$"#,##0.00'
-    $wsDash.Cells.Item(7, 4).Font.Bold = $true
-    $wsDash.Cells.Item(7, 4).Font.Size = 14
-    $wsDash.Range("D6:D7").Interior.Color = (RGB 230 240 255)
+    $wsDash.Cells.Item(8, 3).Value2 = "Saldo do Mes"
+    $wsDash.Cells.Item(9, 3).Formula = "=A9-B9"
+    $wsDash.Cells.Item(9, 3).NumberFormat = '"R$"#,##0.00'
+    $wsDash.Cells.Item(9, 3).Font.Bold = $true
+    $wsDash.Cells.Item(9, 3).Font.Size = 14
+    $wsDash.Range("C8:C9").Interior.Color = $cYellow
 
-    $wsDash.Cells.Item(9, 1).Value2 = "RECEITAS POR FONTE (MES)"
-    [void]$wsDash.Range("A9:C9").Merge()
-    $wsDash.Range("A9").Font.Bold = $true
-    $wsDash.Range("A9").Font.Color = $cWhite
-    $wsDash.Range("A9:C9").Interior.Color = $cGreen
+    $wsDash.Cells.Item(8, 4).Value2 = "Valor em Estoque"
+    $wsDash.Cells.Item(9, 4).Formula = "=Estoque!H45"
+    $wsDash.Cells.Item(9, 4).NumberFormat = '"R$"#,##0.00'
+    $wsDash.Cells.Item(9, 4).Font.Bold = $true
+    $wsDash.Cells.Item(9, 4).Font.Size = 14
+    $wsDash.Range("D8:D9").Interior.Color = $cPink
 
-    $wsDash.Cells.Item(10, 1).Value2 = "Fonte de Receita"
-    $wsDash.Cells.Item(10, 2).Value2 = "Valor (R$)"
-    $wsDash.Cells.Item(10, 3).Value2 = "% do Total"
-    $wsDash.Range("A10:C10").Font.Bold = $true
-    $wsDash.Range("A10:C10").Interior.Color = $cLight
+    $wsDash.Cells.Item(11, 1).Value2 = "RECEITAS POR FONTE (MES)"
+    [void]$wsDash.Range("A11:C11").Merge()
+    $wsDash.Range("A11").Font.Bold = $true
+    $wsDash.Range("A11").Font.Name = "Georgia"
+    $wsDash.Range("A11").Font.Color = $cPink
+    $wsDash.Range("A11:C11").Interior.Color = $cHeader
+
+    $wsDash.Cells.Item(12, 1).Value2 = "Fonte de Receita"
+    $wsDash.Cells.Item(12, 2).Value2 = "Valor (R$)"
+    $wsDash.Cells.Item(12, 3).Value2 = "% do Total"
+    $wsDash.Range("A12:C12").Font.Bold = $true
+    $wsDash.Range("A12:C12").Interior.Color = $cLight
+    $wsDash.Range("A12:C12").Font.Color = $cBrown
 
     for ($i = 0; $i -lt $fontesReceita.Count; $i++) {
-        $r = 11 + $i
+        $r = 13 + $i
         $wsDash.Cells.Item($r, 1).Value2 = $fontesReceita[$i]
-        $wsDash.Cells.Item($r, 2).Formula = "=SUMIFS(Entradas!`$G:`$G,Entradas!`$I:`$I,`$B`$3,Entradas!`$C:`$C,A$r)"
+        $wsDash.Cells.Item($r, 2).Formula = "=SUMIFS(Entradas!`$G:`$G,Entradas!`$I:`$I,`$B`$5,Entradas!`$C:`$C,A$r)"
         $wsDash.Cells.Item($r, 2).NumberFormat = '"R$"#,##0.00'
-        $wsDash.Cells.Item($r, 3).Formula = "=IF(`$A`$7=0,0,B$r/`$A`$7)"
+        $wsDash.Cells.Item($r, 3).Formula = "=IF(`$A`$9=0,0,B$r/`$A`$9)"
         $wsDash.Cells.Item($r, 3).NumberFormat = "0.0%"
+        if ($i % 2 -eq 1) { $wsDash.Range("A$r`:C$r").Interior.Color = $cCream }
     }
 
-    $wsDash.Cells.Item(21, 1).Value2 = "TOTAL"
-    $wsDash.Cells.Item(21, 1).Font.Bold = $true
-    $wsDash.Cells.Item(21, 2).Formula = "=SUM(B11:B20)"
-    $wsDash.Cells.Item(21, 2).NumberFormat = '"R$"#,##0.00'
-    $wsDash.Cells.Item(21, 2).Font.Bold = $true
-    $wsDash.Cells.Item(21, 3).Formula = "=SUM(C11:C20)"
-    $wsDash.Cells.Item(21, 3).NumberFormat = "0.0%"
-    $wsDash.Cells.Item(21, 3).Font.Bold = $true
-    $wsDash.Range("A21:C21").Interior.Color = $cYellow
+    $wsDash.Cells.Item(23, 1).Value2 = "TOTAL"
+    $wsDash.Cells.Item(23, 1).Font.Bold = $true
+    $wsDash.Cells.Item(23, 2).Formula = "=SUM(B13:B22)"
+    $wsDash.Cells.Item(23, 2).NumberFormat = '"R$"#,##0.00'
+    $wsDash.Cells.Item(23, 2).Font.Bold = $true
+    $wsDash.Cells.Item(23, 3).Formula = "=SUM(C13:C22)"
+    $wsDash.Cells.Item(23, 3).NumberFormat = "0.0%"
+    $wsDash.Cells.Item(23, 3).Font.Bold = $true
+    $wsDash.Range("A23:C23").Interior.Color = $cPink
+    $wsDash.Range("A23:C23").Font.Color = $cBrown
 
-    $wsDash.Cells.Item(9, 5).Value2 = "SAIDAS POR TIPO (MES)"
-    [void]$wsDash.Range("E9:G9").Merge()
-    $wsDash.Range("E9").Font.Bold = $true
-    $wsDash.Range("E9").Font.Color = $cWhite
-    $wsDash.Range("E9:G9").Interior.Color = $cRed
+    $wsDash.Cells.Item(11, 5).Value2 = "SAIDAS POR TIPO (MES)"
+    [void]$wsDash.Range("E11:G11").Merge()
+    $wsDash.Range("E11").Font.Bold = $true
+    $wsDash.Range("E11").Font.Name = "Georgia"
+    $wsDash.Range("E11").Font.Color = $cPink
+    $wsDash.Range("E11:G11").Interior.Color = $cHeader
 
-    $wsDash.Cells.Item(10, 5).Value2 = "Tipo"
-    $wsDash.Cells.Item(10, 6).Value2 = "Valor (R$)"
-    $wsDash.Cells.Item(10, 7).Value2 = "% do Total"
-    $wsDash.Range("E10:G10").Font.Bold = $true
-    $wsDash.Range("E10:G10").Interior.Color = $cLight
+    $wsDash.Cells.Item(12, 5).Value2 = "Tipo"
+    $wsDash.Cells.Item(12, 6).Value2 = "Valor (R$)"
+    $wsDash.Cells.Item(12, 7).Value2 = "% do Total"
+    $wsDash.Range("E12:G12").Font.Bold = $true
+    $wsDash.Range("E12:G12").Interior.Color = $cLight
+    $wsDash.Range("E12:G12").Font.Color = $cBrown
 
     for ($i = 0; $i -lt $tipos.Count; $i++) {
-        $r = 11 + $i
+        $r = 13 + $i
         $wsDash.Cells.Item($r, 5).Value2 = $tipos[$i]
-        $wsDash.Cells.Item($r, 6).Formula = "=SUMIFS(Saidas!`$H:`$H,Saidas!`$J:`$J,`$B`$3,Saidas!`$C:`$C,E$r)"
+        $wsDash.Cells.Item($r, 6).Formula = "=SUMIFS(Saidas!`$H:`$H,Saidas!`$J:`$J,`$B`$5,Saidas!`$C:`$C,E$r)"
         $wsDash.Cells.Item($r, 6).NumberFormat = '"R$"#,##0.00'
-        $wsDash.Cells.Item($r, 7).Formula = "=IF(`$B`$7=0,0,F$r/`$B`$7)"
+        $wsDash.Cells.Item($r, 7).Formula = "=IF(`$B`$9=0,0,F$r/`$B`$9)"
         $wsDash.Cells.Item($r, 7).NumberFormat = "0.0%"
     }
 
-    $wsDash.Cells.Item(15, 5).Value2 = "TOTAL"
-    $wsDash.Cells.Item(15, 5).Font.Bold = $true
-    $wsDash.Cells.Item(15, 6).Formula = "=SUM(F11:F14)"
-    $wsDash.Cells.Item(15, 6).NumberFormat = '"R$"#,##0.00'
-    $wsDash.Cells.Item(15, 6).Font.Bold = $true
-    $wsDash.Cells.Item(15, 7).Formula = "=SUM(G11:G14)"
-    $wsDash.Cells.Item(15, 7).NumberFormat = "0.0%"
-    $wsDash.Range("E15:G15").Interior.Color = $cYellow
+    $wsDash.Cells.Item(17, 5).Value2 = "TOTAL"
+    $wsDash.Cells.Item(17, 5).Font.Bold = $true
+    $wsDash.Cells.Item(17, 6).Formula = "=SUM(F13:F16)"
+    $wsDash.Cells.Item(17, 6).NumberFormat = '"R$"#,##0.00'
+    $wsDash.Cells.Item(17, 6).Font.Bold = $true
+    $wsDash.Cells.Item(17, 7).Formula = "=SUM(G13:G16)"
+    $wsDash.Cells.Item(17, 7).NumberFormat = "0.0%"
+    $wsDash.Range("E17:G17").Interior.Color = $cPink
 
-    $wsDash.Cells.Item(17, 5).Value2 = "PRINCIPAIS CATEGORIAS DE SAIDA (MES)"
-    [void]$wsDash.Range("E17:G17").Merge()
-    $wsDash.Range("E17").Font.Bold = $true
-    $wsDash.Range("E17").Font.Color = $cWhite
-    $wsDash.Range("E17:G17").Interior.Color = $cAccent
+    $wsDash.Cells.Item(19, 5).Value2 = "PRINCIPAIS CATEGORIAS DE SAIDA (MES)"
+    [void]$wsDash.Range("E19:G19").Merge()
+    $wsDash.Range("E19").Font.Bold = $true
+    $wsDash.Range("E19").Font.Name = "Georgia"
+    $wsDash.Range("E19").Font.Color = $cPink
+    $wsDash.Range("E19:G19").Interior.Color = $cHeader
 
-    $wsDash.Cells.Item(18, 5).Value2 = "Categoria"
-    $wsDash.Cells.Item(18, 6).Value2 = "Valor (R$)"
-    $wsDash.Cells.Item(18, 7).Value2 = "% do Total"
-    $wsDash.Range("E18:G18").Font.Bold = $true
-    $wsDash.Range("E18:G18").Interior.Color = $cLight
+    $wsDash.Cells.Item(20, 5).Value2 = "Categoria"
+    $wsDash.Cells.Item(20, 6).Value2 = "Valor (R$)"
+    $wsDash.Cells.Item(20, 7).Value2 = "% do Total"
+    $wsDash.Range("E20:G20").Font.Bold = $true
+    $wsDash.Range("E20:G20").Interior.Color = $cLight
+    $wsDash.Range("E20:G20").Font.Color = $cBrown
 
     $catsDash = @(
         "Estoque Alimenticio", "Embalagens", "Gas de Cozinha", "Conta de Agua",
@@ -660,64 +703,99 @@ try {
         "Transporte / Combustivel", "INSS / Impostos"
     )
     for ($i = 0; $i -lt $catsDash.Count; $i++) {
-        $r = 19 + $i
+        $r = 21 + $i
         $wsDash.Cells.Item($r, 5).Value2 = $catsDash[$i]
-        $wsDash.Cells.Item($r, 6).Formula = "=SUMIFS(Saidas!`$H:`$H,Saidas!`$J:`$J,`$B`$3,Saidas!`$D:`$D,E$r)"
+        $wsDash.Cells.Item($r, 6).Formula = "=SUMIFS(Saidas!`$H:`$H,Saidas!`$J:`$J,`$B`$5,Saidas!`$D:`$D,E$r)"
         $wsDash.Cells.Item($r, 6).NumberFormat = '"R$"#,##0.00'
-        $wsDash.Cells.Item($r, 7).Formula = "=IF(`$B`$7=0,0,F$r/`$B`$7)"
+        $wsDash.Cells.Item($r, 7).Formula = "=IF(`$B`$9=0,0,F$r/`$B`$9)"
         $wsDash.Cells.Item($r, 7).NumberFormat = "0.0%"
+        if ($i % 2 -eq 1) { $wsDash.Range("E$r`:G$r").Interior.Color = $cCream }
     }
 
-    $wsDash.Cells.Item(23, 1).Value2 = "ALERTAS DE ESTOQUE"
-    [void]$wsDash.Range("A23:C23").Merge()
-    $wsDash.Range("A23").Font.Bold = $true
-    $wsDash.Range("A23").Font.Color = $cWhite
-    $wsDash.Range("A23:C23").Interior.Color = $cBlue
+    $wsDash.Cells.Item(25, 1).Value2 = "ALERTAS DE ESTOQUE"
+    [void]$wsDash.Range("A25:C25").Merge()
+    $wsDash.Range("A25").Font.Bold = $true
+    $wsDash.Range("A25").Font.Name = "Georgia"
+    $wsDash.Range("A25").Font.Color = $cPink
+    $wsDash.Range("A25:C25").Interior.Color = $cHeader
 
-    $wsDash.Cells.Item(24, 1).Value2 = "Itens OK"
-    $wsDash.Cells.Item(24, 2).Formula = '=COUNTIF(Estoque!F:F,"OK")'
-    $wsDash.Cells.Item(25, 1).Value2 = "Itens BAIXO"
-    $wsDash.Cells.Item(25, 2).Formula = '=COUNTIF(Estoque!F:F,"BAIXO")'
-    $wsDash.Cells.Item(25, 2).Font.Color = (RGB 180 100 0)
-    $wsDash.Cells.Item(25, 2).Font.Bold = $true
-    $wsDash.Cells.Item(26, 1).Value2 = "Itens ESGOTADO"
-    $wsDash.Cells.Item(26, 2).Formula = '=COUNTIF(Estoque!F:F,"ESGOTADO")'
-    $wsDash.Cells.Item(26, 2).Font.Color = $cRed
-    $wsDash.Cells.Item(26, 2).Font.Bold = $true
+    $wsDash.Cells.Item(26, 1).Value2 = "Itens OK"
+    $wsDash.Cells.Item(26, 2).Formula = '=COUNTIF(Estoque!F:F,"OK")'
+    $wsDash.Cells.Item(27, 1).Value2 = "Itens BAIXO"
+    $wsDash.Cells.Item(27, 2).Formula = '=COUNTIF(Estoque!F:F,"BAIXO")'
+    $wsDash.Cells.Item(27, 2).Font.Color = (RGB 180 100 0)
+    $wsDash.Cells.Item(27, 2).Font.Bold = $true
+    $wsDash.Cells.Item(28, 1).Value2 = "Itens ESGOTADO"
+    $wsDash.Cells.Item(28, 2).Formula = '=COUNTIF(Estoque!F:F,"ESGOTADO")'
+    $wsDash.Cells.Item(28, 2).Font.Color = $cHeader
+    $wsDash.Cells.Item(28, 2).Font.Bold = $true
 
-    $wsDash.Cells.Item(28, 1).Value2 = "INDICADORES RAPIDOS"
-    [void]$wsDash.Range("A28:C28").Merge()
-    $wsDash.Range("A28").Font.Bold = $true
-    $wsDash.Range("A28").Font.Color = $cWhite
-    $wsDash.Range("A28:C28").Interior.Color = $cHeader
+    $wsDash.Cells.Item(30, 1).Value2 = "INDICADORES RAPIDOS"
+    [void]$wsDash.Range("A30:C30").Merge()
+    $wsDash.Range("A30").Font.Bold = $true
+    $wsDash.Range("A30").Font.Name = "Georgia"
+    $wsDash.Range("A30").Font.Color = $cPink
+    $wsDash.Range("A30:C30").Interior.Color = $cHeader
 
-    $wsDash.Cells.Item(29, 1).Value2 = "Resultado do mes / Entradas"
-    $wsDash.Cells.Item(29, 2).Formula = "=IF(A7=0,0,(A7-B7)/A7)"
-    $wsDash.Cells.Item(29, 2).NumberFormat = "0.0%"
-    $wsDash.Cells.Item(29, 2).Font.Bold = $true
+    $wsDash.Cells.Item(31, 1).Value2 = "Resultado do mes / Entradas"
+    $wsDash.Cells.Item(31, 2).Formula = "=IF(A9=0,0,(A9-B9)/A9)"
+    $wsDash.Cells.Item(31, 2).NumberFormat = "0.0%"
+    $wsDash.Cells.Item(31, 2).Font.Bold = $true
 
-    $wsDash.Cells.Item(30, 1).Value2 = "Ticket medio do mes"
-    $wsDash.Cells.Item(30, 2).Formula = '=IF(COUNTIFS(Entradas!I:I,$B$3,Entradas!G:G,">0")=0,0,A7/COUNTIFS(Entradas!I:I,$B$3,Entradas!G:G,">0"))'
-    $wsDash.Cells.Item(30, 2).NumberFormat = '"R$"#,##0.00'
+    $wsDash.Cells.Item(32, 1).Value2 = "Ticket medio do mes"
+    $wsDash.Cells.Item(32, 2).Formula = '=IF(COUNTIFS(Entradas!I:I,$B$5,Entradas!G:G,">0")=0,0,A9/COUNTIFS(Entradas!I:I,$B$5,Entradas!G:G,">0"))'
+    $wsDash.Cells.Item(32, 2).NumberFormat = '"R$"#,##0.00'
 
-    $wsDash.Cells.Item(32, 1).Value2 = "COMO USAR ESTA PLANILHA"
-    [void]$wsDash.Range("A32:G32").Merge()
-    $wsDash.Range("A32").Font.Bold = $true
-    $wsDash.Range("A32").Font.Color = $cWhite
-    $wsDash.Range("A32:G32").Interior.Color = $cAccent
+    $wsDash.Cells.Item(34, 1).Value2 = "COMO USAR ESTA PLANILHA"
+    [void]$wsDash.Range("A34:G34").Merge()
+    $wsDash.Range("A34").Font.Bold = $true
+    $wsDash.Range("A34").Font.Name = "Georgia"
+    $wsDash.Range("A34").Font.Color = $cPink
+    $wsDash.Range("A34:G34").Interior.Color = $cHeader
 
     $instrucoes = @(
         "1. Comece pela aba Categorias se quiser incluir novos canais de venda ou tipos de despesa.",
         "2. Registre cada venda na aba Entradas (use o menu suspenso em Fonte de Receita).",
         "3. Registre cada gasto na aba Saidas - separe Custo Variavel, Despesa Fixa, Investimento e Despesa Variavel.",
         "4. Atualize a aba Estoque sempre que comprar ou consumir insumos (Status alerta automaticamente).",
-        "5. No Dashboard, altere a celula B3 (Mes de referencia) para ver o resumo e o % de cada fonte de receita.",
-        "6. Acompanhe o Fluxo_Mensal para ver saldo acumulado ao longo do ano."
+        "5. No Dashboard, altere a celula B5 (Mes de referencia) para ver o resumo e o % de cada fonte de receita.",
+        "6. Acompanhe o Fluxo_Mensal para ver saldo acumulado ao longo do ano.",
+        "7. Identidade visual baseada em @minecookie.s (Mine Cookies - Uberlandia)."
     )
     for ($i = 0; $i -lt $instrucoes.Count; $i++) {
-        $wsDash.Cells.Item(33 + $i, 1).Value2 = $instrucoes[$i]
-        [void]$wsDash.Range("A$(33+$i):G$(33+$i)").Merge()
+        $wsDash.Cells.Item(35 + $i, 1).Value2 = $instrucoes[$i]
+        [void]$wsDash.Range("A$(35+$i):G$(35+$i)").Merge()
+        $wsDash.Cells.Item(35 + $i, 1).Font.Color = $cBrown
     }
+
+    $wsDash.Cells.Item(43, 1).Value2 = "Protecao: celulas com formulas estao bloqueadas. Senha para desproteger: GRIA"
+    $wsDash.Cells.Item(43, 1).Font.Italic = $true
+    $wsDash.Cells.Item(43, 1).Font.Size = 9
+    $wsDash.Cells.Item(43, 1).Font.Color = $cAccent
+    [void]$wsDash.Range("A43:G43").Merge()
+
+    # Fundo creme geral no dashboard (areas vazias)
+    $wsDash.Range("A1:H45").Interior.Color = $cCream
+    # Reaplicar fills de secoes principais
+    $wsDash.Range("A2:H2").Interior.Color = $cHeader
+    $wsDash.Range("A3:H3").Interior.Color = $cPink
+    $wsDash.Range("A7:D7").Interior.Color = $cHeader
+    $wsDash.Range("A8:A9").Interior.Color = (RGB 230 245 230)
+    $wsDash.Range("B8:B9").Interior.Color = $cLight
+    $wsDash.Range("C8:C9").Interior.Color = $cYellow
+    $wsDash.Range("D8:D9").Interior.Color = $cPink
+    $wsDash.Range("A11:C11").Interior.Color = $cHeader
+    $wsDash.Range("A12:C12").Interior.Color = $cLight
+    $wsDash.Range("A23:C23").Interior.Color = $cPink
+    $wsDash.Range("E11:G11").Interior.Color = $cHeader
+    $wsDash.Range("E12:G12").Interior.Color = $cLight
+    $wsDash.Range("E17:G17").Interior.Color = $cPink
+    $wsDash.Range("E19:G19").Interior.Color = $cHeader
+    $wsDash.Range("E20:G20").Interior.Color = $cLight
+    $wsDash.Range("A25:C25").Interior.Color = $cHeader
+    $wsDash.Range("A30:C30").Interior.Color = $cHeader
+    $wsDash.Range("A34:G34").Interior.Color = $cHeader
+    $wsDash.Cells.Item(5, 2).Interior.Color = $cYellow
 
     $wsDash.Columns.Item(1).ColumnWidth = 36
     $wsDash.Columns.Item(2).ColumnWidth = 18
@@ -730,17 +808,52 @@ try {
 
     # Formato moeda BR nas celulas principais do dashboard
     $moneyFmt = 'R$ #,##0.00'
-    $wsDash.Range("A7:D7").NumberFormat = $moneyFmt
-    $wsDash.Range("B11:B21").NumberFormat = $moneyFmt
-    $wsDash.Range("F11:F15").NumberFormat = $moneyFmt
-    $wsDash.Range("F19:F30").NumberFormat = $moneyFmt
-    $wsDash.Cells.Item(30, 2).NumberFormat = $moneyFmt
+    $wsDash.Range("A9:D9").NumberFormat = $moneyFmt
+    $wsDash.Range("B13:B23").NumberFormat = $moneyFmt
+    $wsDash.Range("F13:F17").NumberFormat = $moneyFmt
+    $wsDash.Range("F21:F32").NumberFormat = $moneyFmt
+    $wsDash.Cells.Item(32, 2).NumberFormat = $moneyFmt
     $wsEntradas.Range("G4:G55").NumberFormat = $moneyFmt
     $wsEntradas.Range("F4:F53").NumberFormat = "#,##0.00"
     $wsSaidas.Range("H4:H55").NumberFormat = $moneyFmt
     $wsSaidas.Range("G4:G53").NumberFormat = "#,##0.00"
     $wsEstoque.Range("H4:H45").NumberFormat = $moneyFmt
     $wsFluxo.Range("B4:E17").NumberFormat = $moneyFmt
+
+    # Inserir logo e banner decorativo
+    function Add-SheetLogo($ws, $path, $left, $top, $width, $height) {
+        if (-not (Test-Path $path)) { return $null }
+        $pic = $ws.Shapes.AddPicture($path, $false, $true, $left, $top, $width, $height)
+        $pic.Name = "LogoMineCookies"
+        $pic.Placement = 1  # xlMoveAndSize
+        return $pic
+    }
+
+    [void]$wsDash.Activate()
+    if (Test-Path $logoPath) {
+        # Logo circular no canto esquerdo do cabecalho
+        [void](Add-SheetLogo $wsDash $logoPath 8 22 58 58)
+    }
+    if (Test-Path $bannerPath) {
+        # Banner decorativo a direita (abaixo das instrucoes)
+        $ban = $wsDash.Shapes.AddPicture($bannerPath, $false, $true, 420, 480, 320, 100)
+        $ban.Name = "BannerMineCookies"
+        $ban.Placement = 1
+    }
+
+    # Logos menores nas demais abas (canto superior direito visual via linha 1)
+    foreach ($pair in @(
+        @{ Ws = $wsEntradas; Path = $logoPath },
+        @{ Ws = $wsSaidas; Path = $logoPath },
+        @{ Ws = $wsEstoque; Path = $logoPath },
+        @{ Ws = $wsFluxo; Path = $logoPath },
+        @{ Ws = $wsCat; Path = $logoPath }
+    )) {
+        if (Test-Path $pair.Path) {
+            [void]$pair.Ws.Activate()
+            [void](Add-SheetLogo $pair.Ws $pair.Path 620 4 42 42)
+        }
+    }
 
     [void]$wsEntradas.Activate()
     $excel.ActiveWindow.SplitRow = 3
@@ -756,39 +869,32 @@ try {
 
     [void]$wsDash.Activate()
 
-    # Aviso de protecao no Dashboard (antes de proteger)
-    $wsDash.Cells.Item(39, 1).Value2 = "Protecao: celulas com formulas estao bloqueadas. Senha para desproteger: GRIA"
-    $wsDash.Cells.Item(39, 1).Font.Italic = $true
-    $wsDash.Cells.Item(39, 1).Font.Size = 9
-    [void]$wsDash.Range("A39:G39").Merge()
+    # Aviso de protecao ja inserido na linha 43
 
     # ============================================================
     # PROTECAO DE CELULAS (senha: GRIA)
-    # Desbloqueia apenas celulas de preenchimento; formulas ficam bloqueadas.
     # ============================================================
     $senhaProtecao = "GRIA"
 
-    # Dashboard: so o mes de referencia (B3)
-    $wsDash.Range("B3").Locked = $false
+    # Dashboard: so o mes de referencia (B5)
+    $wsDash.Range("B5").Locked = $false
 
-    # Entradas: dados editaveis (NAO desbloqueia G=Valor Total nem I=Mes Ref. - formulas)
+    # Entradas
     $wsEntradas.Range("A4:F53").Locked = $false
     $wsEntradas.Range("H4:H53").Locked = $false
     $wsEntradas.Range("J4:J53").Locked = $false
 
-    # Saidas: dados editaveis (NAO desbloqueia H=Valor Total nem J=Mes Ref. - formulas)
+    # Saidas
     $wsSaidas.Range("A4:G53").Locked = $false
     $wsSaidas.Range("I4:I53").Locked = $false
     $wsSaidas.Range("K4:K53").Locked = $false
 
-    # Estoque: dados editaveis (NAO desbloqueia F=Status nem H=Valor em Estoque - formulas)
+    # Estoque
     $wsEstoque.Range("A4:E43").Locked = $false
     $wsEstoque.Range("G4:G43").Locked = $false
     $wsEstoque.Range("I4:L43").Locked = $false
 
-    # Fluxo_Mensal: tudo bloqueado (somente formulas e rotulos)
-
-    # Categorias: permite incluir novos itens nas listas (abaixo do cabecalho)
+    # Categorias
     $wsCat.Range("A4:A100").Locked = $false
     $wsCat.Range("B4:B100").Locked = $false
     $wsCat.Range("C4:C100").Locked = $false
@@ -796,31 +902,17 @@ try {
     $wsCat.Range("E4:E100").Locked = $false
     $wsCat.Range("F4:F100").Locked = $false
 
-    # Protege cada aba (AllowSorting e AllowFiltering=True para filtros)
     foreach ($wsProt in @($wsDash, $wsEntradas, $wsSaidas, $wsEstoque, $wsFluxo, $wsCat)) {
         $wsProt.Protect(
-            $senhaProtecao,  # Password
-            $true,           # DrawingObjects
-            $true,           # Contents
-            $true,           # Scenarios
-            $false,          # UserInterfaceOnly
-            $false,          # AllowFormattingCells
-            $false,          # AllowFormattingColumns
-            $false,          # AllowFormattingRows
-            $false,          # AllowInsertingColumns
-            $false,          # AllowInsertingRows
-            $false,          # AllowInsertingHyperlinks
-            $false,          # AllowDeletingColumns
-            $false,          # AllowDeletingRows
-            $true,           # AllowSorting
-            $true,           # AllowFiltering
-            $false           # AllowUsingPivotTables
+            $senhaProtecao, $true, $true, $true, $false,
+            $false, $false, $false, $false, $false, $false, $false, $false,
+            $true, $true, $false
         )
     }
 
     [void]$wb.SaveAs($outputPath, 51)
     $wb.Close($false)
-    Write-Host "OK: Planilha criada em $outputPath (protegida com senha GRIA)"
+    Write-Host "OK: Planilha Mine Cookies criada em $outputPath (protegida com senha GRIA)"
 }
 catch {
     Write-Host "ERRO: $($_.Exception.Message)"
@@ -833,3 +925,4 @@ finally {
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()
 }
+

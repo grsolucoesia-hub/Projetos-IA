@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <title>Máquina da Sorte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #f5e6a3;
+  --bg-dark: #e8d48b;
+  --machine-pink: #c45c6a;
+  --machine-pink-dark: #9e3d4a;
+  --panel-green: #7ecfb0;
+  --panel-green-dark: #5aad8a;
+  --gold: #f4c430;
+  --gold-dark: #c9a020;
+  --red: #e63946;
+  --red-dark: #b82d38;
+  --silver: #b8c4cc;
+  --silver-dark: #88929a;
+  --white: #fefefe;
+  --black: #1a1a2e;
+  --neon-pink: #ff6b9d;
+  --neon-cyan: #00f5ff;
+  --neon-yellow: #ffe066;
+  --neon-green: #39ff14;
+  --font-display: 'Press Start 2P', cursive;
+  --font-body: 'VT323', monospace;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(244, 196, 48, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(126, 207, 176, 0.3) 0%, transparent 50%);
+  font-family: var(--font-body);
+  color: var(--black);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Scanlines overlay */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+}
+
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ===== Screens ===== */
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 2rem 1.5rem;
+}
+
+.screen.active {
+  display: block;
+}
+
+/* ===== Setup Screen ===== */
+.setup-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.neon-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 4vw, 2rem);
+  color: var(--machine-pink-dark);
+  text-shadow:
+    0 0 5px var(--neon-pink),
+    0 0 10px var(--neon-pink),
+    0 0 20px var(--neon-pink),
+    2px 2px 0 var(--black);
+  letter-spacing: 0.1em;
+  animation: neon-flicker 3s infinite alternate;
+}
+
+@keyframes neon-flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.8; }
+  94% { opacity: 1; }
+  96% { opacity: 0.9; }
+}
+
+.subtitle {
+  font-size: 1.4rem;
+  color: var(--machine-pink-dark);
+  margin-top: 0.5rem;
+  opacity: 0.8;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.retro-panel {
+  background: var(--panel-green);
+  border: 4px solid var(--black);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow:
+    6px 6px 0 var(--black),
+    inset 0 0 20px rgba(255, 255, 255, 0.2);
+  position: relative;
+}
+
+.retro-panel h2 {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.led-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow: 0 0 6px var(--neon-green);
+  animation: led-blink 1.5s ease-in-out infinite;
+}
+
+@keyframes led-blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--neon-green); }
+  50% { opacity: 0.4; box-shadow: 0 0 2px var(--neon-green); }
+}
+
+.input-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  background: var(--panel-green-dark);
+  border: 2px solid var(--black);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tab-btn.active {
+  background: var(--gold);
+  box-shadow: inset 0 -3px 0 var(--gold-dark);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+label {
+  display: block;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 1.2rem;
+  border: 3px solid var(--black);
+  border-radius: 6px;
+  background: var(--white);
+  resize: vertical;
+  margin-bottom: 0.75rem;
+}
+
+textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--neon-cyan);
+}
+
+.file-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border: 3px dashed var(--black);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: background 0.2s;
+}
+
+.file-label:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.hint {
+  font-size: 1rem;
+  opacity: 0.7;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  font-family: var(--font-body);
+  font-size: 1.3rem;
+  padding: 0.6rem 1.2rem;
+  border: 3px solid var(--black);
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s, box-shadow 0.1s;
+  background: var(--gold);
+  box-shadow: 4px 4px 0 var(--black);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--black);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--black);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-large {
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.5rem;
+  margin-top: 1rem;
+}
+
+.btn-small {
+  font-size: 1rem;
+  padding: 0.4rem 0.8rem;
+}
+
+.btn-secondary {
+  background: var(--silver);
+  margin-top: 0.5rem;
+}
+
+.btn-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-row .btn {
+  flex: 1;
+  min-width: 140px;
+}
+
+.btn-clear {
+  background: var(--machine-pink);
+  color: var(--white);
+}
+
+.names-count {
+  font-size: 1.3rem;
+  margin-bottom: 0.75rem;
+  color: var(--machine-pink-dark);
+}
+
+.names-list {
+  list-style: none;
+  max-height: 280px;
+  overflow-y: auto;
+  border: 2px solid var(--black);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.names-list li {
+  padding: 0.4rem 0.75rem;
+  font-size: 1.2rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.names-list li:nth-child(even) {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.config-row {
+  margin-bottom: 1.25rem;
+}
+
+.range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+input[type="range"] {
+  flex: 1;
+  accent-color: var(--machine-pink);
+  height: 8px;
+}
+
+output {
+  font-size: 1.4rem;
+  min-width: 3rem;
+  text-align: center;
+  background: var(--black);
+  color: var(--neon-green);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+}
+
+.error-msg {
+  color: var(--red);
+  font-size: 1.1rem;
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+/* ===== Machine Screen ===== */
+.machine-wrapper {
+  max-width: 700px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.machine-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.draw-status {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  color: var(--machine-pink-dark);
+}
+
+.remaining-badge {
+  background: var(--black);
+  color: var(--neon-yellow);
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 1.1rem;
+}
+
+/* ===== Slot Machine ===== */
+.slot-machine {
+  position: relative;
+  padding: 2rem;
+}
+
+.led-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.led-ring-outer {
+  inset: -0.5rem;
+}
+
+.led-ring-inner {
+  inset: 1rem;
+}
+
+.led-bulb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--black);
+  margin: 4px;
+  transition: background 0.1s, box-shadow 0.1s;
+}
+
+.led-bulb.on {
+  box-shadow: 0 0 8px currentColor, 0 0 16px currentColor;
+}
+
+.led-bulb.color-1 { background: var(--neon-pink); color: var(--neon-pink); }
+.led-bulb.color-2 { background: var(--neon-cyan); color: var(--neon-cyan); }
+.led-bulb.color-3 { background: var(--neon-yellow); color: var(--neon-yellow); }
+.led-bulb.color-4 { background: var(--neon-green); color: var(--neon-green); }
+
+.led-bulb.off {
+  background: #444;
+  color: #444;
+  box-shadow: none;
+}
+
+.machine-body {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.machine-side {
+  width: 60px;
+  background: var(--machine-pink);
+  border: 4px solid var(--black);
+  position: relative;
+}
+
+.machine-side-left {
+  border-radius: 12px 0 0 12px;
+  box-shadow: inset -4px 0 0 var(--machine-pink-dark);
+}
+
+.machine-side-right {
+  border-radius: 0 12px 12px 0;
+  box-shadow: inset 4px 0 0 var(--machine-pink-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.speaker-grill {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--silver-dark);
+  border: 3px solid var(--black);
+  margin: 2rem auto;
+  background-image: radial-gradient(circle, var(--black) 1.5px, transparent 1.5px);
+  background-size: 6px 6px;
+}
+
+.machine-front {
+  flex: 1;
+  max-width: 420px;
+  background: var(--machine-pink);
+  border-top: 4px solid var(--black);
+  border-bottom: 4px solid var(--black);
+  padding: 1rem;
+}
+
+.front-border {
+  background: var(--panel-green);
+  border: 4px solid var(--black);
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow:
+    inset 0 0 30px rgba(255, 255, 255, 0.15),
+    0 4px 0 var(--panel-green-dark);
+  position: relative;
+}
+
+.front-border::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 3px solid var(--gold);
+  border-radius: 20px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.display-header {
+  background: var(--white);
+  border: 3px solid var(--black);
+  border-radius: 6px;
+  padding: 0.5rem;
+  text-align: center;
+  margin-bottom: 0.75rem;
+}
+
+.header-text {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--gold-dark);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.2);
+  letter-spacing: 0.15em;
+}
+
+/* Reel / Odometer */
+.reel-window {
+  position: relative;
+  background: var(--black);
+  border: 4px solid var(--black);
+  border-radius: 8px;
+  overflow: hidden;
+  height: 80px;
+  margin-bottom: 0.75rem;
+}
+
+.reel-mask {
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.reel-strip {
+  transition: none;
+  will-change: transform;
+}
+
+.reel-item {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(0.6rem, 3vw, 0.85rem);
+  color: var(--black);
+  background: var(--white);
+  text-align: center;
+  padding: 0 0.5rem;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.reel-item.placeholder {
+  color: var(--silver-dark);
+}
+
+.reel-highlight {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--gold);
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow:
+    inset 0 20px 30px rgba(0, 0, 0, 0.15),
+    inset 0 -20px 30px rgba(0, 0, 0, 0.15);
+}
+
+.display-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  border: 3px solid var(--black);
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+}
+
+.coin-slot {
+  font-size: 1.5rem;
+}
+
+.status-leds {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.status-led {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #444;
+  border: 2px solid var(--black);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.status-led.active {
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+  animation: status-pulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes status-pulse {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+/* Lever */
+.lever-assembly {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lever-base {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 20px;
+  background: var(--silver-dark);
+  border: 3px solid var(--black);
+  border-radius: 4px;
+}
+
+.lever-arm {
+  position: absolute;
+  bottom: 35px;
+  left: 50%;
+  width: 8px;
+  height: 120px;
+  background: linear-gradient(90deg, var(--silver-dark), var(--silver), var(--silver-dark));
+  border: 2px solid var(--black);
+  border-radius: 4px;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(-25deg);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lever-assembly.pulled .lever-arm {
+  transform: translateX(-50%) rotate(35deg);
+}
+
+.lever-knob {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff6b6b, var(--red), var(--red-dark));
+  border: 3px solid var(--black);
+  box-shadow:
+    inset -3px -3px 6px rgba(0, 0, 0, 0.3),
+    2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.lever-assembly:hover .lever-knob {
+  box-shadow:
+    inset -3px -3px 6px rgba(0, 0, 0, 0.3),
+    2px 2px 4px rgba(0, 0, 0, 0.3),
+    0 0 12px var(--red);
+}
+
+.lever-assembly.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.lever-assembly.spinning .lever-arm {
+  animation: lever-wiggle 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes lever-wiggle {
+  from { transform: translateX(-50%) rotate(30deg); }
+  to { transform: translateX(-50%) rotate(38deg); }
+}
+
+/* Winner Overlay */
+.winner-overlay[hidden] {
+  display: none;
+}
+
+.winner-overlay:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fade-in 0.4s ease;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.winner-card {
+  background: var(--panel-green);
+  border: 5px solid var(--gold);
+  border-radius: 16px;
+  padding: 2rem 2.5rem;
+  text-align: center;
+  box-shadow:
+    0 0 40px var(--gold),
+    8px 8px 0 var(--black);
+  animation: winner-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes winner-pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.winner-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--gold-dark);
+  margin-bottom: 1rem;
+  letter-spacing: 0.2em;
+}
+
+.winner-name {
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 4vw, 1.2rem);
+  color: var(--machine-pink-dark);
+  text-shadow: 2px 2px 0 var(--black);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.winner-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 30%, var(--neon-yellow) 2px, transparent 2px),
+    radial-gradient(circle at 80% 20%, var(--neon-pink) 2px, transparent 2px),
+    radial-gradient(circle at 60% 80%, var(--neon-cyan) 2px, transparent 2px);
+  animation: sparkle-move 2s linear infinite;
+}
+
+@keyframes sparkle-move {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-10px); }
+}
+
+/* Winners History */
+.winners-history {
+  margin-top: 2rem;
+  background: rgba(255, 255, 255, 0.5);
+  border: 3px solid var(--black);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.winners-history h3 {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.winners-history ol {
+  padding-left: 1.5rem;
+}
+
+.winners-history li {
+  font-size: 1.3rem;
+  padding: 0.2rem 0;
+}
+
+.winners-history li::marker {
+  color: var(--gold-dark);
+  font-weight: bold;
+}
+
+/* Spinning state */
+.slot-machine.spinning .reel-window {
+  box-shadow: 0 0 20px var(--neon-cyan);
+}
+
+.slot-machine.spinning .header-text {
+  animation: header-flash 0.2s ease-in-out infinite alternate;
+}
+
+@keyframes header-flash {
+  from { color: var(--gold); }
+  to { color: var(--neon-yellow); }
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .machine-body {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .machine-side {
+    width: 100%;
+    max-width: 420px;
+    height: 50px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .machine-side-right {
+    border-radius: 0 0 12px 12px;
+    height: 80px;
+  }
+
+  .machine-side-left {
+    border-radius: 12px 12px 0 0;
+  }
+
+  .speaker-grill {
+    margin: 0.5rem auto;
+  }
+
+  .lever-assembly {
+    height: 60px;
+    width: 120px;
+  }
+
+  .lever-arm {
+    height: 80px;
+    bottom: 10px;
+  }
+
+  .machine-front {
+    border-left: 4px solid var(--black);
+    border-right: 4px solid var(--black);
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Tela de Configuração -->
+  <section id="setup-screen" class="screen active">
+    <header class="setup-header">
+      <h1 class="neon-title">MÁQUINA DA SORTE</h1>
+      <p class="subtitle">Máquina de Sorteios — Estilo Cassino</p>
+    </header>
+
+    <div class="setup-grid">
+      <div class="panel retro-panel">
+        <h2><span class="led-dot"></span> Participantes</h2>
+
+        <div class="input-tabs">
+          <button type="button" class="tab-btn active" data-tab="paste">Colar Lista</button>
+          <button type="button" class="tab-btn" data-tab="csv">Importar CSV</button>
+        </div>
+
+        <div class="tab-content active" id="tab-paste">
+          <label for="names-input">Cole os nomes (um por linha):</label>
+          <textarea id="names-input" rows="8" placeholder="João Silva&#10;Maria Santos&#10;Pedro Oliveira&#10;...">Ana Costa
+Bruno Lima
+Carla Mendes
+Diego Souza
+Elena Rocha
+Felipe Alves
+Gabriela Dias
+Henrique Pires
+Isabela Nunes
+João Pedro</textarea>
+          <div class="btn-row">
+            <button type="button" id="btn-load-names" class="btn retro-btn">Carregar Nomes</button>
+            <button type="button" id="btn-clear-names" class="btn retro-btn btn-clear">Limpar Nomes</button>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-csv">
+          <label for="csv-input" class="file-label">
+            <span class="file-icon">📁</span>
+            Escolher arquivo CSV
+            <input type="file" id="csv-input" accept=".csv,.txt" hidden>
+          </label>
+          <p class="hint">O CSV pode ter uma coluna de nomes ou cabeçalho na primeira linha.</p>
+        </div>
+      </div>
+
+      <div class="panel retro-panel">
+        <h2><span class="led-dot"></span> Lista Importada</h2>
+        <div class="names-count">
+          <span id="names-count">0</span> participante(s)
+        </div>
+        <ul id="names-list" class="names-list"></ul>
+      </div>
+
+      <div class="panel retro-panel config-panel">
+        <h2><span class="led-dot"></span> Configurações</h2>
+
+        <div class="config-row">
+          <label for="countdown-time">Tempo da contagem (segundos)</label>
+          <div class="range-wrap">
+            <input type="range" id="countdown-time" min="3" max="15" value="6" step="1">
+            <output id="countdown-value">6s</output>
+          </div>
+        </div>
+
+        <div class="config-row">
+          <label for="draw-count">Quantidade de sorteios</label>
+          <div class="range-wrap">
+            <input type="range" id="draw-count" min="1" max="10" value="1" step="1">
+            <output id="draw-value">1</output>
+          </div>
+        </div>
+
+        <button type="button" id="btn-start-machine" class="btn retro-btn btn-large" disabled>
+          🎰 Ligar Máquina
+        </button>
+        <p id="setup-error" class="error-msg" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tela da Máquina -->
+  <section id="machine-screen" class="screen">
+    <div class="machine-wrapper">
+      <div class="machine-info">
+        <button type="button" id="btn-back" class="btn retro-btn btn-small">← Voltar</button>
+        <div class="draw-status">
+          Sorteio <span id="current-draw">1</span> de <span id="total-draws">1</span>
+        </div>
+        <div class="remaining-badge">
+          <span id="remaining-count">0</span> restantes
+        </div>
+      </div>
+
+      <div class="slot-machine" id="slot-machine">
+        <!-- LEDs ao redor -->
+        <div class="led-ring led-ring-outer" id="led-ring-outer"></div>
+        <div class="led-ring led-ring-inner" id="led-ring-inner"></div>
+
+        <!-- Corpo da máquina -->
+        <div class="machine-body">
+          <div class="machine-side machine-side-left">
+            <div class="speaker-grill"></div>
+          </div>
+
+          <div class="machine-front">
+            <div class="front-border">
+              <div class="display-header">
+                <span class="header-text" id="header-display">SORTEIO</span>
+              </div>
+
+              <div class="reel-window">
+                <div class="reel-mask">
+                  <div class="reel-strip" id="reel-strip">
+                    <div class="reel-item placeholder">???</div>
+                  </div>
+                </div>
+                <div class="reel-highlight"></div>
+              </div>
+
+              <div class="display-footer">
+                <div class="coin-slot">🪙</div>
+                <div class="status-leds">
+                  <span class="status-led" id="status-led-1"></span>
+                  <span class="status-led" id="status-led-2"></span>
+                  <span class="status-led" id="status-led-3"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="machine-side machine-side-right">
+            <div class="lever-assembly" id="lever-assembly">
+              <div class="lever-base"></div>
+              <div class="lever-arm" id="lever-arm">
+                <div class="lever-knob" id="lever-knob"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="winner-overlay" id="winner-overlay" hidden>
+        <div class="winner-card">
+          <div class="winner-sparkles" aria-hidden="true"></div>
+          <p class="winner-label">VENCEDOR(A)</p>
+          <h2 class="winner-name" id="winner-name"></h2>
+          <button type="button" id="btn-next-draw" class="btn retro-btn">Próximo Sorteio</button>
+          <button type="button" id="btn-finish" class="btn retro-btn btn-secondary" hidden>Finalizar</button>
+        </div>
+      </div>
+
+      <div class="winners-history">
+        <h3>🏆 Vencedores</h3>
+        <ol id="winners-list"></ol>
+      </div>
+    </div>
+  </section>
+
+  <script>
+/**
+ * Gerenciador de sons — Web Audio API (sem MP3 embutido, compatível com iPhone/WhatsApp)
+ */
+const SoundManager = (() => {
+  let ctx = null;
+  let spinInterval = null;
+  let spinMusicTimer = null;
+  let melodyStep = 0;
+
+  const MELODY = [261.63, 329.63, 392.0, 523.25, 659.25, 523.25, 392.0, 329.63];
+
+  function getContext() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    return ctx;
+  }
+
+  function resume() {
+    const c = getContext();
+    if (c.state === 'suspended') c.resume();
+  }
+
+  function playLeverClick() {
+    resume();
+    const c = getContext();
+    const now = c.currentTime;
+
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(80, now + 0.08);
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.start(now);
+    osc.stop(now + 0.12);
+
+    const bufferSize = c.sampleRate * 0.05;
+    const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    }
+    const noise = c.createBufferSource();
+    noise.buffer = buffer;
+    const noiseGain = c.createGain();
+    noise.connect(noiseGain);
+    noiseGain.connect(c.destination);
+    noiseGain.gain.setValueAtTime(0.15, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    noise.start(now);
+  }
+
+  function playSpinTick(speed = 1) {
+    resume();
+    const c = getContext();
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.connect(gain);
+    gain.connect(c.destination);
+    const freq = 200 + Math.random() * 400 * speed;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.5, now + 0.04);
+    gain.gain.setValueAtTime(0.06 + speed * 0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }
+
+  function playMelodyNote() {
+    resume();
+    const c = getContext();
+    const now = c.currentTime;
+    const freq = MELODY[melodyStep % MELODY.length];
+    melodyStep++;
+
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  }
+
+  function startSpinSound() {
+    stopSpinSound();
+    resume();
+    melodyStep = 0;
+    playMelodyNote();
+    spinMusicTimer = setInterval(playMelodyNote, 180);
+    spinInterval = setInterval(() => playSpinTick(0.5), 120);
+  }
+
+  function updateSpinSpeed(normalizedSpeed) {
+    if (!spinInterval) return;
+    clearInterval(spinInterval);
+    const interval = 120 + (1 - normalizedSpeed) * 280;
+    spinInterval = setInterval(() => playSpinTick(normalizedSpeed), interval);
+    if (spinMusicTimer) {
+      clearInterval(spinMusicTimer);
+      const musicInterval = 180 + (1 - normalizedSpeed) * 220;
+      spinMusicTimer = setInterval(playMelodyNote, musicInterval);
+    }
+  }
+
+  function stopSpinSound() {
+    if (spinInterval) {
+      clearInterval(spinInterval);
+      spinInterval = null;
+    }
+    if (spinMusicTimer) {
+      clearInterval(spinMusicTimer);
+      spinMusicTimer = null;
+    }
+  }
+
+  return {
+    resume,
+    playLeverClick,
+    startSpinSound,
+    updateSpinSpeed,
+    stopSpinSound,
+  };
+})();
+</script>
+<script>
+/**
+ * Efeitos visuais — confete e fogos de artifício (Canvas)
+ */
+const EffectsManager = (() => {
+  const canvas = document.getElementById('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let rockets = [];
+  let animating = false;
+  let rafId = null;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor(x, y, opts = {}) {
+      this.x = x;
+      this.y = y;
+      this.vx = opts.vx ?? (Math.random() - 0.5) * 12;
+      this.vy = opts.vy ?? -(Math.random() * 8 + 4);
+      this.gravity = opts.gravity ?? 0.15;
+      this.friction = opts.friction ?? 0.98;
+      this.size = opts.size ?? Math.random() * 8 + 4;
+      this.color = opts.color ?? `hsl(${Math.random() * 360}, 90%, 60%)`;
+      this.rotation = Math.random() * Math.PI * 2;
+      this.rotSpeed = (Math.random() - 0.5) * 0.3;
+      this.life = opts.life ?? 1;
+      this.decay = opts.decay ?? 0.008 + Math.random() * 0.008;
+      this.shape = opts.shape ?? (Math.random() > 0.5 ? 'rect' : 'circle');
+      this.wobble = Math.random() * Math.PI * 2;
+      this.wobbleSpeed = 0.05 + Math.random() * 0.1;
+    }
+
+    update() {
+      this.wobble += this.wobbleSpeed;
+      this.vx += Math.sin(this.wobble) * 0.1;
+      this.vy += this.gravity;
+      this.vx *= this.friction;
+      this.vy *= this.friction;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.rotation += this.rotSpeed;
+      this.life -= this.decay;
+      return this.life > 0;
+    }
+
+    draw(c) {
+      c.save();
+      c.globalAlpha = Math.max(0, this.life);
+      c.translate(this.x, this.y);
+      c.rotate(this.rotation);
+      c.fillStyle = this.color;
+
+      if (this.shape === 'circle') {
+        c.beginPath();
+        c.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        c.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+      }
+      c.restore();
+    }
+  }
+
+  class Rocket {
+    constructor(x, targetY) {
+      this.x = x;
+      this.y = canvas.height;
+      this.targetY = targetY;
+      this.vy = -(Math.random() * 6 + 12);
+      this.vx = (Math.random() - 0.5) * 2;
+      this.trail = [];
+      this.exploded = false;
+      this.color = `hsl(${Math.random() * 60 + 10}, 100%, 60%)`;
+    }
+
+    update() {
+      if (!this.exploded) {
+        this.trail.push({ x: this.x, y: this.y, life: 1 });
+        if (this.trail.length > 15) this.trail.shift();
+
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.15;
+
+        if (this.vy >= 0 || this.y <= this.targetY) {
+          this.explode();
+          return false;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    explode() {
+      this.exploded = true;
+      const count = 40 + Math.floor(Math.random() * 30);
+      const hue = Math.random() * 360;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = Math.random() * 6 + 3;
+        particles.push(new Particle(this.x, this.y, {
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: `hsl(${hue + Math.random() * 40}, 90%, ${50 + Math.random() * 20}%)`,
+          gravity: 0.08,
+          decay: 0.012,
+          size: Math.random() * 6 + 3,
+        }));
+      }
+    }
+
+    draw(c) {
+      if (this.exploded) return;
+      c.save();
+      this.trail.forEach((t, i) => {
+        c.globalAlpha = (i / this.trail.length) * 0.6;
+        c.fillStyle = this.color;
+        c.beginPath();
+        c.arc(t.x, t.y, 3, 0, Math.PI * 2);
+        c.fill();
+      });
+      c.globalAlpha = 1;
+      c.fillStyle = this.color;
+      c.beginPath();
+      c.arc(this.x, this.y, 4, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    rockets = rockets.filter(r => {
+      r.draw(ctx);
+      return r.update();
+    });
+
+    particles = particles.filter(p => {
+      p.draw(ctx);
+      return p.update();
+    });
+
+    if (particles.length > 0 || rockets.length > 0) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      animating = false;
+      rafId = null;
+    }
+  }
+
+  function ensureLoop() {
+    if (!animating) {
+      animating = true;
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function burstConfetti(x, y, count = 80) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 10 + 5;
+      particles.push(new Particle(x, y, {
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 5,
+        gravity: 0.12,
+        decay: 0.006 + Math.random() * 0.006,
+      }));
+    }
+    ensureLoop();
+  }
+
+  function launchFireworks(count = 5) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+        const targetY = Math.random() * canvas.height * 0.4 + 50;
+        rockets.push(new Rocket(x, targetY));
+        ensureLoop();
+      }, i * 300);
+    }
+  }
+
+  function celebrate() {
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    burstConfetti(cx, cy, 120);
+    burstConfetti(cx * 0.3, cy, 60);
+    burstConfetti(cx * 1.7, cy, 60);
+
+    launchFireworks(6);
+
+    // confete contínuo por alguns segundos
+    let ticks = 0;
+    const confettiInterval = setInterval(() => {
+      burstConfetti(Math.random() * canvas.width, -20, 15);
+      ticks++;
+      if (ticks > 20) clearInterval(confettiInterval);
+    }, 200);
+  }
+
+  function clear() {
+    particles = [];
+    rockets = [];
+    if (rafId) cancelAnimationFrame(rafId);
+    animating = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  return { celebrate, burstConfetti, launchFireworks, clear };
+})();
+
+</script>
+<script>
+/**
+ * Sorteio Retro — Lógica principal
+ */
+(() => {
+  'use strict';
+
+  // Estado
+  let participants = [];
+  let remainingPool = [];
+  let winners = [];
+  let config = { countdown: 6, drawCount: 1 };
+  let currentDrawIndex = 0;
+  let isSpinning = false;
+
+  const ITEM_HEIGHT = 80;
+
+  // Elementos DOM
+  const setupScreen = document.getElementById('setup-screen');
+  const machineScreen = document.getElementById('machine-screen');
+  const namesInput = document.getElementById('names-input');
+  const namesList = document.getElementById('names-list');
+  const namesCount = document.getElementById('names-count');
+  const btnLoadNames = document.getElementById('btn-load-names');
+  const btnClearNames = document.getElementById('btn-clear-names');
+  const csvInput = document.getElementById('csv-input');
+  const btnStartMachine = document.getElementById('btn-start-machine');
+  const setupError = document.getElementById('setup-error');
+  const countdownTime = document.getElementById('countdown-time');
+  const countdownValue = document.getElementById('countdown-value');
+  const drawCount = document.getElementById('draw-count');
+  const drawValue = document.getElementById('draw-value');
+  const reelStrip = document.getElementById('reel-strip');
+  const leverAssembly = document.getElementById('lever-assembly');
+  const slotMachine = document.getElementById('slot-machine');
+  const winnerOverlay = document.getElementById('winner-overlay');
+  const winnerName = document.getElementById('winner-name');
+  const btnNextDraw = document.getElementById('btn-next-draw');
+  const btnFinish = document.getElementById('btn-finish');
+  const btnBack = document.getElementById('btn-back');
+  const currentDrawEl = document.getElementById('current-draw');
+  const totalDrawsEl = document.getElementById('total-draws');
+  const remainingCountEl = document.getElementById('remaining-count');
+  const winnersListEl = document.getElementById('winners-list');
+  const headerDisplay = document.getElementById('header-display');
+
+  // ===== Utilidades =====
+
+  /** Sorteio criptograficamente seguro */
+  function secureRandomInt(max) {
+    if (max <= 0) return 0;
+    if (window.crypto && crypto.getRandomValues) {
+      const array = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / max) * max;
+      let value;
+      do {
+        crypto.getRandomValues(array);
+        value = array[0];
+      } while (value >= limit);
+      return value % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+
+  function bindButton(el, handler) {
+    if (!el) return;
+    el.addEventListener('click', handler);
+  }
+
+  function parseNames(text) {
+    return text
+      .split(/[\r\n,;]+/)
+      .map(n => n.trim())
+      .filter(n => n.length > 0);
+  }
+
+  function parseCSV(text) {
+    const lines = text.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length === 0) return [];
+
+    const names = [];
+    const firstLine = lines[0].toLowerCase();
+    const hasHeader = firstLine.includes('nome') || firstLine.includes('name') || firstLine.includes('participante');
+    const startIndex = hasHeader ? 1 : 0;
+
+    for (let i = startIndex; i < lines.length; i++) {
+      const cols = lines[i].split(/[,;\t]/);
+      const name = cols[0].trim().replace(/^["']|["']$/g, '');
+      if (name) names.push(name);
+    }
+    return names;
+  }
+
+  function uniqueNames(names) {
+    const seen = new Set();
+    return names.filter(n => {
+      const key = n.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  /** Easing out — desaceleração orgânica */
+  function easeOutQuint(t) {
+    return 1 - Math.pow(1 - t, 5);
+  }
+
+  // ===== LEDs =====
+
+  function createLEDRings() {
+    ['led-ring-outer', 'led-ring-inner'].forEach(id => {
+      const ring = document.getElementById(id);
+      ring.innerHTML = '';
+      const count = id.includes('outer') ? 28 : 16;
+      const inset = id.includes('outer') ? 0 : 18;
+
+      for (let i = 0; i < count; i++) {
+        const bulb = document.createElement('span');
+        bulb.className = `led-bulb color-${(i % 4) + 1} off`;
+        bulb.dataset.index = i;
+
+        const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+        const rx = 50 - inset * 0.3;
+        const ry = id.includes('outer') ? 48 - inset * 0.3 : 42 - inset * 0.3;
+
+        bulb.style.left = `calc(${50 + Math.cos(angle) * rx}% - 7px)`;
+        bulb.style.top = `calc(${50 + Math.sin(angle) * ry}% - 7px)`;
+        bulb.style.position = 'absolute';
+
+        ring.appendChild(bulb);
+      }
+    });
+  }
+
+  let ledAnimationId = null;
+
+  function startLEDAnimation() {
+    stopLEDAnimation();
+    let step = 0;
+
+    function animate() {
+      document.querySelectorAll('.led-bulb').forEach((bulb, i) => {
+        const offset = parseInt(bulb.dataset.index, 10);
+        const active = (step + offset) % 8 < 4;
+        bulb.classList.toggle('on', active);
+        bulb.classList.toggle('off', !active);
+      });
+      step++;
+      ledAnimationId = requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  function stopLEDAnimation() {
+    if (ledAnimationId) {
+      cancelAnimationFrame(ledAnimationId);
+      ledAnimationId = null;
+    }
+  }
+
+  function setStatusLEDs(active) {
+    ['status-led-1', 'status-led-2', 'status-led-3'].forEach(id => {
+      document.getElementById(id).classList.toggle('active', active);
+    });
+  }
+
+  // ===== UI Setup =====
+
+  function renderNamesList() {
+    namesList.innerHTML = '';
+    participants.forEach(name => {
+      const li = document.createElement('li');
+      li.textContent = name;
+      namesList.appendChild(li);
+    });
+    namesCount.textContent = participants.length;
+    validateSetup();
+  }
+
+  function validateSetup() {
+    setupError.hidden = true;
+    const maxDraws = Math.min(participants.length, 10);
+    drawCount.max = Math.max(1, maxDraws);
+
+    if (config.drawCount > maxDraws) {
+      config.drawCount = maxDraws;
+      drawCount.value = maxDraws;
+      drawValue.textContent = maxDraws;
+    }
+
+    const valid = participants.length >= 2 && config.drawCount <= participants.length;
+    btnStartMachine.disabled = !valid;
+
+    if (participants.length < 2) {
+      setupError.textContent = 'Adicione pelo menos 2 participantes.';
+      setupError.hidden = participants.length === 0;
+    } else if (config.drawCount > participants.length) {
+      setupError.textContent = 'Sorteios não podem exceder participantes.';
+      setupError.hidden = false;
+    }
+  }
+
+  const SAMPLE_NAMES = [
+    'Ana Costa',
+    'Bruno Lima',
+    'Carla Mendes',
+    'Diego Souza',
+    'Elena Rocha',
+    'Felipe Alves',
+    'Gabriela Dias',
+    'Henrique Pires',
+    'Isabela Nunes',
+    'João Pedro',
+  ];
+
+  function loadNamesFromText() {
+    participants = uniqueNames(parseNames(namesInput.value));
+    renderNamesList();
+  }
+
+  function loadSampleNames() {
+    namesInput.value = SAMPLE_NAMES.join('\n');
+    loadNamesFromText();
+  }
+
+  function clearNames() {
+    namesInput.value = '';
+    participants = [];
+    csvInput.value = '';
+    renderNamesList();
+  }
+
+  function loadNamesFromCSV(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      participants = uniqueNames(parseCSV(e.target.result));
+      namesInput.value = participants.join('\n');
+      renderNamesList();
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  // ===== Máquina =====
+
+  function initMachine() {
+    remainingPool = [...participants];
+    winners = [];
+    currentDrawIndex = 0;
+    winnersListEl.innerHTML = '';
+    updateMachineUI();
+    buildReelStrip(remainingPool);
+    resetReelPosition();
+    winnerOverlay.hidden = true;
+    winnerName.textContent = '';
+    btnNextDraw.hidden = false;
+    btnFinish.hidden = true;
+    leverAssembly.classList.remove('disabled');
+    headerDisplay.textContent = 'SORTEIO';
+    createLEDRings();
+    startLEDAnimation();
+  }
+
+  function updateMachineUI() {
+    currentDrawEl.textContent = currentDrawIndex + 1;
+    totalDrawsEl.textContent = config.drawCount;
+    remainingCountEl.textContent = remainingPool.length;
+  }
+
+  function buildReelStrip(names) {
+    reelStrip.innerHTML = '';
+    names.forEach(name => {
+      const div = document.createElement('div');
+      div.className = 'reel-item';
+      div.textContent = name;
+      reelStrip.appendChild(div);
+    });
+  }
+
+  function resetReelPosition() {
+    reelStrip.style.transition = 'none';
+    reelStrip.style.transform = 'translateY(0)';
+  }
+
+  /** Seleciona vencedor aleatório sem repetição */
+  function pickWinner() {
+    const index = secureRandomInt(remainingPool.length);
+    const winner = remainingPool[index];
+    remainingPool.splice(index, 1);
+    return winner;
+  }
+
+  /** Escolhe nome aleatório diferente do anterior (evita repetição em sequência) */
+  function pickNonConsecutive(pool, previous) {
+    if (pool.length === 0) return previous ?? '???';
+    if (pool.length === 1) return pool[0];
+    const options = previous ? pool.filter(n => n !== previous) : pool;
+    return options[secureRandomInt(options.length)];
+  }
+
+  /** Monta faixa do odômetro sem nomes iguais consecutivos */
+  function buildSpinStrip(pool, totalItems, finalName) {
+    const strip = [];
+    let previous = null;
+
+    for (let i = 0; i < totalItems - 1; i++) {
+      const name = pickNonConsecutive(pool, previous);
+      strip.push(name);
+      previous = name;
+    }
+
+    // Garantir que o vencedor final não repita o nome anterior
+    if (finalName === previous && pool.length > 1) {
+      const beforeLast = strip.length > 1 ? strip[strip.length - 2] : null;
+      strip[strip.length - 1] = pickNonConsecutive(
+        pool.filter(n => n !== finalName),
+        beforeLast
+      );
+    }
+
+    strip.push(finalName);
+    return strip;
+  }
+
+  /** Animação do odômetro com desaceleração */
+  function spinReel(winner) {
+    return new Promise(resolve => {
+      isSpinning = true;
+      leverAssembly.classList.add('disabled', 'spinning');
+      slotMachine.classList.add('spinning');
+      setStatusLEDs(true);
+      headerDisplay.textContent = 'GIRANDO...';
+
+      SoundManager.startSpinSound();
+
+      const duration = config.countdown * 1000;
+      const pool = [...remainingPool, winner];
+
+      const cycles = 3 + Math.floor(config.countdown / 2);
+      const totalItems = cycles * pool.length + 1;
+      const stripItems = buildSpinStrip(pool, totalItems, winner);
+
+      reelStrip.innerHTML = '';
+      stripItems.forEach(name => {
+        const div = document.createElement('div');
+        div.className = 'reel-item';
+        div.textContent = name;
+        reelStrip.appendChild(div);
+      });
+
+      const finalOffset = (totalItems - 1) * ITEM_HEIGHT;
+
+      reelStrip.style.transition = 'none';
+      reelStrip.style.transform = 'translateY(0)';
+
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutQuint(progress);
+        const currentOffset = eased * finalOffset;
+
+        reelStrip.style.transform = `translateY(-${currentOffset}px)`;
+
+        SoundManager.updateSpinSpeed(1 - progress);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          finishSpin(winner, resolve);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    });
+  }
+
+  function finishSpin(winner, resolve) {
+    SoundManager.stopSpinSound();
+    isSpinning = false;
+    leverAssembly.classList.remove('spinning');
+    slotMachine.classList.remove('spinning');
+    setStatusLEDs(false);
+    headerDisplay.textContent = '777';
+
+    winners.push(winner);
+    currentDrawIndex++;
+
+    // Mostrar overlay de vitória
+    winnerName.textContent = winner;
+    winnerOverlay.hidden = false;
+
+    EffectsManager.celebrate();
+
+    // Atualizar lista de vencedores
+    const li = document.createElement('li');
+    li.textContent = winner;
+    winnersListEl.appendChild(li);
+
+    updateMachineUI();
+
+    const isLastDraw = currentDrawIndex >= config.drawCount || remainingPool.length === 0;
+    btnNextDraw.hidden = isLastDraw;
+    btnFinish.hidden = !isLastDraw;
+
+    // Alavanca só libera após fechar o overlay
+    leverAssembly.classList.add('disabled');
+    resolve(winner);
+  }
+
+  async function pullLever() {
+    if (isSpinning || remainingPool.length === 0) return;
+    if (currentDrawIndex >= config.drawCount) return;
+
+    SoundManager.resume();
+    SoundManager.playLeverClick();
+
+    leverAssembly.classList.add('pulled');
+    setTimeout(() => leverAssembly.classList.remove('pulled'), 400);
+
+    winnerOverlay.hidden = true;
+    EffectsManager.clear();
+    SoundManager.stopSpinSound();
+
+    const winner = pickWinner();
+    await spinReel(winner);
+  }
+
+  // ===== Event Listeners =====
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  bindButton(btnLoadNames, loadNamesFromText);
+  bindButton(btnClearNames, clearNames);
+
+  csvInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) loadNamesFromCSV(file);
+  });
+
+  countdownTime.addEventListener('input', () => {
+    config.countdown = parseInt(countdownTime.value, 10);
+    countdownValue.textContent = `${config.countdown}s`;
+  });
+
+  drawCount.addEventListener('input', () => {
+    config.drawCount = parseInt(drawCount.value, 10);
+    drawValue.textContent = config.drawCount;
+    validateSetup();
+  });
+
+  bindButton(btnStartMachine, () => {
+    if (participants.length < 2) return;
+    config.countdown = parseInt(countdownTime.value, 10);
+    config.drawCount = parseInt(drawCount.value, 10);
+
+    if (config.drawCount > participants.length) {
+      setupError.textContent = 'Sorteios não podem exceder participantes.';
+      setupError.hidden = false;
+      return;
+    }
+
+    setupScreen.classList.remove('active');
+    machineScreen.classList.add('active');
+    initMachine();
+    SoundManager.resume();
+  });
+
+  bindButton(leverAssembly, pullLever);
+
+  bindButton(btnNextDraw, () => {
+    winnerOverlay.hidden = true;
+    EffectsManager.clear();
+    SoundManager.stopSpinSound();
+    resetReelPosition();
+    buildReelStrip(remainingPool.length > 0 ? remainingPool : ['---']);
+    headerDisplay.textContent = 'SORTEIO';
+    if (currentDrawIndex < config.drawCount && remainingPool.length > 0) {
+      leverAssembly.classList.remove('disabled');
+    }
+  });
+
+  bindButton(btnFinish, () => {
+    winnerOverlay.hidden = true;
+    EffectsManager.clear();
+    SoundManager.stopSpinSound();
+    machineScreen.classList.remove('active');
+    setupScreen.classList.add('active');
+    stopLEDAnimation();
+  });
+
+  bindButton(btnBack, () => {
+    if (isSpinning) return;
+    winnerOverlay.hidden = true;
+    EffectsManager.clear();
+    SoundManager.stopSpinSound();
+    stopLEDAnimation();
+    machineScreen.classList.remove('active');
+    setupScreen.classList.add('active');
+  });
+
+  // Tecla Enter/Space na alavanca
+  leverAssembly.setAttribute('tabindex', '0');
+  leverAssembly.setAttribute('role', 'button');
+  leverAssembly.setAttribute('aria-label', 'Puxar alavanca para sortear');
+  leverAssembly.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      pullLever();
+    }
+  });
+
+  function initApp() {
+    try {
+      loadSampleNames();
+    } catch (err) {
+      console.error(err);
+      setupError.textContent = 'Erro ao iniciar. Recarregue a página.';
+      setupError.hidden = false;
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
+})();
+
+</script>
+
+</body>
+</html>
